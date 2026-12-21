@@ -87,6 +87,19 @@ installChunkReload({
 
 `match` runs only when built-in detection misses an error. Returning `true` uses the same one-reload guard. If `match` throws, the error is ignored.
 
+To classify an error in your own logger without installing the reload listener,
+import `isChunkLoadFailure` from the package root. It returns a boolean and does
+not reload the page:
+
+```ts
+import { isChunkLoadFailure } from "chunk-reload"
+
+function reportError(error: unknown) {
+  const category = isChunkLoadFailure(error) ? "chunk load" : "application"
+  console.error(category, error)
+}
+```
+
 ## Where it runs
 
 The code lives in the frontend bundle only. It is not a backend. You can set an optional static meta tag `name="deploy-id"`, or set `window.__CHUNK_RELOAD_DEPLOY_ID`. When both are present and non-blank, the `<meta name="deploy-id">` tag takes precedence. There is no database.
