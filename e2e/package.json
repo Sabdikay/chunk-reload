@@ -1,0 +1,14 @@
+{
+  "name": "chunk-reload-e2e",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "npm --prefix .. run build && vite build app && playwright test",
+    "serve": "vite preview app --host 127.0.0.1 --port 4173 --strictPort"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.62.1",
+    "chunk-reload": "file:..",
+    "vite": "7.3.8"
+  }
+}
