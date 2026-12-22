@@ -74,6 +74,8 @@ Pass `{ deployId: "release-42" }` to override the compilation hash, for
 example for HTML-only releases. Use `install: false` to keep your own
 installer or `enabled: false` to disable both changes.
 
+See the [Webpack and Rspack plugin guide](docs/webpack-plugin.md) for both configs and migration from manual setup.
+
 ### Bundler setup
 
 Import it once at the top of your client entry point:
