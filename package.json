@@ -63,6 +63,15 @@
     "./sw": {
       "types": "./dist/sw.d.ts",
       "import": "./dist/sw.js"
+    },
+    "./next": {
+      "types": "./dist/next.d.ts",
+      "import": "./dist/next.js"
+    }
+  },
+  "typesVersions": {
+    "*": {
+      "next": ["dist/next.d.ts"]
     }
   },
   "sideEffects": [
@@ -95,7 +104,8 @@
     "html-webpack-plugin": "^5.0.0",
     "@rspack/core": "^1.7.12 || ^2.0.0",
     "vue-router": ">=4.0.0",
-    "react": ">=18.0.0"
+    "react": ">=18.0.0",
+    "next": "*"
   },
   "peerDependenciesMeta": {
     "vite": {
@@ -114,6 +124,9 @@
       "optional": true
     },
     "react": {
+      "optional": true
+    },
+    "next": {
       "optional": true
     }
   }

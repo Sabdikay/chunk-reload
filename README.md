@@ -110,6 +110,47 @@ It safely no-ops in SSR or browsers without `navigator.serviceWorker`, ignores r
 
 See the [Service Worker recovery guide](docs/sw.md) for options, `updateServiceWorkers`, and the matching Workbox / `vite-plugin-pwa` worker message listener.
 
+### Next.js router errors (`chunk-reload/next`)
+
+A router can catch chunk failures before a global listener sees them. In the
+**App Router**, forward the error from a client effect in `app/error.tsx`:
+
+```tsx
+"use client"
+import { useEffect } from "react"
+import { handleNextChunkError } from "chunk-reload/next"
+
+export default function ErrorPage({ error, reset }: { error: Error; reset: () => void }) {
+  useEffect(() => { handleNextChunkError(error) }, [error])
+  return <button onClick={reset}>Try again</button>
+}
+```
+
+For `app/global-error.tsx`, use the same effect but wrap your fallback in
+`<html><body>…</body></html>`. Keep the normal fallback: unrelated errors, blocked
+storage and repeated failures do not trigger a reload.
+
+In the **Pages Router**, subscribe to `routeChangeError` in `pages/_app.tsx`:
+
+```tsx
+import { useEffect } from "react"
+import type { AppProps } from "next/app"
+import { useRouter } from "next/router"
+import { installNextRouterChunkReload } from "chunk-reload/next"
+
+export default function App({ Component, pageProps }: AppProps) {
+  const { events } = useRouter()
+  useEffect(() => installNextRouterChunkReload(events), [events])
+  return <Component {...pageProps} />
+}
+```
+
+Both helpers share the global installer's one-reload guard and accept its
+`match` and `onBeforeReload` options. Cancelled Pages Router navigations are
+ignored. The adapter does not import Next.js or React at runtime. The examples
+were tested with Next.js 13.4 and 16.5. Next.js is an optional peer; older
+Next.js projects can continue using the core package without this adapter.
+
 ### Bundler setup
 
 Import it once at the top of your client entry point:
