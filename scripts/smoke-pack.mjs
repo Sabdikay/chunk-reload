@@ -1,12 +1,16 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
 const repoRoot = resolve(import.meta.dirname, "..");
 const npmCmd = process.platform === "win32" ? "npm.cmd" : "npm";
 const nodeCmd = process.execPath;
+
+function checkImports(cwd, lines) {
+  execFileSync(nodeCmd, ["--input-type=module", "-e", lines.join("\n")], { cwd, stdio: "inherit" });
+}
 
 const cases = [
   { name: "no-vite", vite: null },
@@ -26,6 +30,8 @@ const cases = [
     dependencies: ["@rspack/core"],
     htmlImport: 'import { HtmlRspackPlugin as HtmlPlugin } from "@rspack/core";',
   },
+  { name: "react-18", react: 18 },
+  { name: "react-19", react: 19 },
 ];
 
 const tempRoot = mkdtempSync(join(tmpdir(), "chunk-reload-pack-"));
@@ -48,7 +54,9 @@ try {
     );
 
     const deps = [tarball];
-    if (scenario.vite) {
+    if (scenario.react) {
+      deps.push(`react@${scenario.react}`);
+    } else if (scenario.vite) {
       deps.push(`vite@${scenario.vite}`);
     } else {
       deps.push("typescript@^5.7.2", ...(scenario.dependencies ?? []));
@@ -61,6 +69,30 @@ try {
       stdio: "inherit",
       shell: process.platform === "win32",
     });
+
+    if (scenario.name === "no-vite") {
+      // Inspect the installed tarball, not the build output in this checkout.
+      for (const file of ["dist/react.js", "dist/react.d.ts"]) {
+        assert.ok(statSync(join(dir, "node_modules", "chunk-reload", file)).isFile(), file);
+      }
+      checkImports(dir, [
+        'import assert from "node:assert/strict";',
+        'assert.throws(() => import.meta.resolve("react"), { code: "ERR_MODULE_NOT_FOUND" });',
+      ]);
+    }
+
+    if (scenario.react) {
+      checkImports(dir, [
+        'import assert from "node:assert/strict";',
+        'import React from "react";',
+        'import { useChunkReload, ChunkReloadBoundary } from "chunk-reload/react";',
+        `assert.equal(React.version.split(".")[0], "${scenario.react}");`,
+        'assert.equal(typeof useChunkReload, "function");',
+        'assert.equal(typeof ChunkReloadBoundary, "function");',
+      ]);
+      console.log(`PASS ${scenario.name} (install + packed adapter exports)`);
+      continue;
+    }
 
     // Both entrypoints must import cleanly in Node without a window global.
     execFileSync(
