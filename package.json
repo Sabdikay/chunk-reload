@@ -56,6 +56,10 @@
       "types": "./dist/react.d.ts",
       "import": "./dist/react.js"
     },
+    "./react-router": {
+      "types": "./dist/react-router.d.ts",
+      "import": "./dist/react-router.js"
+    },
     "./version": {
       "types": "./dist/version.d.ts",
       "import": "./dist/version.js"
@@ -67,6 +71,10 @@
     "./next": {
       "types": "./dist/next.d.ts",
       "import": "./dist/next.js"
+    },
+    "./angular": {
+      "types": "./dist/angular.d.ts",
+      "import": "./dist/angular.js"
     }
   },
   "typesVersions": {
@@ -105,7 +113,8 @@
     "@rspack/core": "^1.7.12 || ^2.0.0",
     "vue-router": ">=4.0.0",
     "react": ">=18.0.0",
-    "next": "*"
+    "next": "*",
+    "@angular/core": "*"
   },
   "peerDependenciesMeta": {
     "vite": {
@@ -127,6 +136,9 @@
       "optional": true
     },
     "next": {
+      "optional": true
+    },
+    "@angular/core": {
       "optional": true
     }
   }

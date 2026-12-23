@@ -77,7 +77,10 @@ try {
       }
       checkImports(dir, [
         'import assert from "node:assert/strict";',
+        'import { handleRouteChunkError } from "chunk-reload/react-router";',
         'assert.throws(() => import.meta.resolve("react"), { code: "ERR_MODULE_NOT_FOUND" });',
+        'assert.throws(() => import.meta.resolve("react-router"), { code: "ERR_MODULE_NOT_FOUND" });',
+        'assert.equal(handleRouteChunkError(new Error("Failed to fetch dynamically imported module")), false);',
       ]);
     }
 
@@ -135,6 +138,8 @@ try {
         join(dir, "check.ts"),
         [
           'import { installChunkReload } from "chunk-reload";',
+          'import type { ChunkReloadOptions } from "chunk-reload";',
+          'import { handleRouteChunkError } from "chunk-reload/react-router";',
           'import {',
           '  startVersionCheck,',
           '  type VersionCheckOptions,',
@@ -146,6 +151,14 @@ try {
           "const versionOptions: VersionCheckOptions = { onUpdateAvailable };",
           "const stopVersion: () => void = startVersionCheck(versionOptions);",
           "stopVersion();",
+          "const routeOptions: ChunkReloadOptions = {",
+          "  match: (error: unknown) => error instanceof Error,",
+          "  onBeforeReload: (context) => {",
+          "    const nextDeployId: string | null = context.nextDeployId;",
+          "    void nextDeployId;",
+          "  },",
+          "};",
+          'handleRouteChunkError(new Error("Failed to fetch dynamically imported module"), routeOptions);',
           "",
         ].join("\n") + webpackCheck,
       );

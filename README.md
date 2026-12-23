@@ -195,7 +195,35 @@ It shares the same one-reload guard and options as the global installer. Call
 
 See the [Vue Router guide](docs/vue.md) for lazy routes, cleanup and build plugins.
 
+### Angular ErrorHandler
+
+For errors Angular catches before they reach the global listeners, register
+`createAngularChunkErrorHandler()` from `chunk-reload/angular` as an
+`ErrorHandler` provider. It shares the one-reload guard and passes unrecovered
+errors to `onError` (defaults to `console.error`). See the
+[Angular provider recipe](docs/framework-recipes.md#angular) for setup.
+
 See the [framework recipes](docs/framework-recipes.md) for Next.js, Vue 3, Nuxt, SvelteKit and Angular.
+
+### React Router
+
+React Router v6 and v7 catch lazy route failures and surface them through `useRouteError()`. Call `handleRouteChunkError` from `chunk-reload/react-router` in your route `errorElement` to run the same one-reload guard and `onBeforeReload` hook. It accepts wrapped route errors, ignores non-chunk errors such as 404 responses so normal error UI still renders, and is a no-op during SSR.
+
+```tsx
+import { useEffect } from "react"
+import { useRouteError } from "react-router"
+import { handleRouteChunkError } from "chunk-reload/react-router"
+
+export function RouteError() {
+  const error = useRouteError()
+  useEffect(() => {
+    handleRouteChunkError(error)
+  }, [error])
+  return <p>Something went wrong.</p>
+}
+```
+
+The adapter adds no runtime dependencies.
 
 ### React helpers
 
