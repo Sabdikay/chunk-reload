@@ -158,7 +158,7 @@ See the [framework recipes](docs/framework-recipes.md) for Next.js, Vue 3, Nuxt,
 
 ### React Router
 
-React Router v6 and v7 catch lazy route failures and surface them through `useRouteError()`. Call `handleRouteChunkError` from `chunk-reload/react-router` in your route `errorElement` to run the same one-reload guard and `onBeforeReload` hook. It accepts wrapped route errors, ignores non-chunk errors such as 404 responses so normal error UI still renders, and is a no-op during SSR.
+In React Router v6 and v7 data routers, read lazy route failures that reach a route boundary with `useRouteError()`. Call `handleRouteChunkError` from `chunk-reload/react-router` in your route `errorElement` to run the same one-reload guard and `onBeforeReload` hook. It accepts wrapped route errors, ignores non-chunk errors such as 404 responses so normal error UI still renders, and is a no-op during SSR.
 
 ```tsx
 import { useEffect } from "react"
@@ -174,7 +174,7 @@ export function RouteError() {
 }
 ```
 
-The adapter adds no runtime dependencies.
+The adapter adds no runtime dependencies. See the [React Router guide](docs/react-router.md) for a complete lazy route and error boundary.
 
 ### React helpers
 
@@ -357,6 +357,8 @@ Run `npm test`. Keep the one-reload behavior. A pull request should say what cha
 Coding agents should follow the same rules in [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md).
 
 If you find this package useful, please star the repo on GitHub.
+
+See the [React Router guide](docs/react-router.md) for recovery in a route `errorElement`.
 
 See the [chunk-load error reference](docs/error-reference.md) for example messages, event paths and default matches.
 
