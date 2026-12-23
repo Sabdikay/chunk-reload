@@ -48,6 +48,10 @@
       "types": "./dist/webpack.d.ts",
       "import": "./dist/webpack.js"
     },
+    "./svelte": {
+      "types": "./dist/svelte.d.ts",
+      "import": "./dist/svelte.js"
+    },
     "./vue": {
       "types": "./dist/vue.d.ts",
       "import": "./dist/vue.js"

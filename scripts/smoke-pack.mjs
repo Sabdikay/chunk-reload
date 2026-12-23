@@ -72,12 +72,13 @@ try {
 
     if (scenario.name === "no-vite") {
       // Inspect the installed tarball, not the build output in this checkout.
-      for (const file of ["dist/react.js", "dist/react.d.ts", "dist/sw.js", "dist/sw.d.ts"]) {
+      for (const file of ["dist/react.js", "dist/react.d.ts", "dist/sw.js", "dist/sw.d.ts", "dist/svelte.js", "dist/svelte.d.ts"]) {
         assert.ok(statSync(join(dir, "node_modules", "chunk-reload", file)).isFile(), file);
       }
       checkImports(dir, [
         'import assert from "node:assert/strict";',
         'assert.throws(() => import.meta.resolve("react"), { code: "ERR_MODULE_NOT_FOUND" });',
+        'assert.throws(() => import.meta.resolve("@sveltejs/kit"), { code: "ERR_MODULE_NOT_FOUND" });',
       ]);
     }
 
@@ -104,6 +105,10 @@ try {
           'import { installChunkReload } from "chunk-reload";',
           'import "chunk-reload/install";',
           'import { startVersionCheck } from "chunk-reload/version";',
+          'import { createSvelteKitHooks } from "chunk-reload/svelte";',
+          'const hooks = createSvelteKitHooks();',
+          'hooks.init();',
+          'if (hooks.reloadOnError({ error: "Loading chunk" })) throw new Error("expected no SSR recovery");',
           'import { installServiceWorkerChunkReload, updateServiceWorkers } from "chunk-reload/sw";',
           'const off = installChunkReload();',
           'if (typeof off !== "function") throw new Error("expected noop uninstall function");',
@@ -135,6 +140,7 @@ try {
         join(dir, "check.ts"),
         [
           'import { installChunkReload } from "chunk-reload";',
+          'import { createSvelteKitHooks } from "chunk-reload/svelte";',
           'import {',
           '  startVersionCheck,',
           '  type VersionCheckOptions,',
@@ -146,6 +152,14 @@ try {
           "const versionOptions: VersionCheckOptions = { onUpdateAvailable };",
           "const stopVersion: () => void = startVersionCheck(versionOptions);",
           "stopVersion();",
+          "type Input = { error: unknown; event: { url: URL } };",
+          "type RequiredErrorResult = { incident: string };",
+          "const hooks = createSvelteKitHooks({ handleError: (input: Input) => ({ message: input.event.url.pathname }) });",
+          "const handleError: (input: Input) => { message: string } | void = hooks.handleError;",
+          "const requiredError: (input: Input) => RequiredErrorResult = input => {",
+          '  if (hooks.reloadOnError(input)) return { incident: "chunk-reload" };',
+          '  return { incident: "app-error" };',
+          "};",
           "",
         ].join("\n") + webpackCheck,
       );

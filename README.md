@@ -156,6 +156,43 @@ See the [Vue Router guide](docs/vue.md) for lazy routes, cleanup and build plugi
 
 See the [framework recipes](docs/framework-recipes.md) for Next.js, Vue 3, Nuxt, SvelteKit and Angular.
 
+### SvelteKit
+
+In `src/hooks.client.ts`, export both hooks (SvelteKit 2.10 or later):
+
+```ts
+import { createSvelteKitHooks } from "chunk-reload/svelte"
+
+export const { init, handleError } = createSvelteKitHooks()
+```
+
+`init` listens for Vite preload errors and `handleError` catches chunk failures
+during navigation. Both share the same one-reload guard; no separate global
+installer is needed. If you already have an error hook, pass it as
+`{ handleError: yourHandler }` to keep its normal behavior when the adapter
+does not reload. If you already have an `init` hook, call the returned `init()`
+from it. The adapter also accepts `match`, `onBeforeReload` and `storageKey`.
+
+The ready-made `handleError` returns nothing while a reload is underway.
+If your SvelteKit app requires extra fields in `App.Error`, use the lower-level
+`reloadOnError(input)` to return your app's required shape even during recovery:
+
+```ts
+import { createSvelteKitHooks } from "chunk-reload/svelte"
+import type { HandleClientError } from "@sveltejs/kit/hooks" // SvelteKit 3
+
+const hooks = createSvelteKitHooks()
+export const init = hooks.init
+export const handleError: HandleClientError = (input) => {
+  if (hooks.reloadOnError(input)) {
+    return { incident: "chunk-reload", message: "Reloading" }
+  }
+  return { incident: "app-error", message: "Something went wrong" }
+}
+```
+
+On SvelteKit 2, import the hook type from `@sveltejs/kit` instead.
+
 ### React helpers
 
 `chunk-reload/react` needs React 18 or newer. `react` is an optional peer dependency, so the core package and `chunk-reload/install` still have no dependencies.
