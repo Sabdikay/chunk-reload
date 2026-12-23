@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8">
+  <meta name="deploy-id" content="deploy-1">
+  <title>Version polling fixture</title>
+  <div id="banner" role="status" hidden></div>
+  <button type="button">Stop polling</button>
+  <script type="module">
+    import { startVersionCheck } from "chunk-reload/version";
+
+    const banner = document.querySelector("#banner");
+    const stop = startVersionCheck({
+      intervalMs: 100,
+      onUpdateAvailable({ current, latest }) {
+        const message = document.createElement("p");
+        message.textContent = `Update from ${current} to ${latest}`;
+        banner.append(message);
+        banner.hidden = false;
+      },
+    });
+    document.querySelector("button").addEventListener("click", stop);
+  </script>
+</html>
