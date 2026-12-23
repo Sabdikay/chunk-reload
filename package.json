@@ -63,6 +63,10 @@
     "./sw": {
       "types": "./dist/sw.d.ts",
       "import": "./dist/sw.js"
+    },
+    "./angular": {
+      "types": "./dist/angular.d.ts",
+      "import": "./dist/angular.js"
     }
   },
   "sideEffects": [
@@ -95,7 +99,8 @@
     "html-webpack-plugin": "^5.0.0",
     "@rspack/core": "^1.7.12 || ^2.0.0",
     "vue-router": ">=4.0.0",
-    "react": ">=18.0.0"
+    "react": ">=18.0.0",
+    "@angular/core": "*"
   },
   "peerDependenciesMeta": {
     "vite": {
@@ -114,6 +119,9 @@
       "optional": true
     },
     "react": {
+      "optional": true
+    },
+    "@angular/core": {
       "optional": true
     }
   }

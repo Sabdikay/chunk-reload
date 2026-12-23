@@ -121,3 +121,28 @@ import { installChunkReload } from "chunk-reload"
 
 installChunkReload()
 ```
+
+For lazy-import errors Angular sends to its `ErrorHandler` instead of the
+global listeners, register the opt-in adapter in your existing providers:
+
+```ts
+import { ErrorHandler, type ApplicationConfig } from "@angular/core"
+import { createAngularChunkErrorHandler } from "chunk-reload/angular"
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    { provide: ErrorHandler, useFactory: () => createAngularChunkErrorHandler() },
+  ],
+}
+```
+
+The adapter unwraps Zone.js promise rejections and uses the same detector,
+`match`, `onBeforeReload` and per-tab guard as the global installer. When no
+reload happens (including on the server or with blocked storage), it logs the
+original error. To preserve an existing reporting service, pass
+`{ onError: error => reporter.handleError(error) }` to the factory rather than
+registering two providers for the same token.
+
+The adapter uses only the structural `ErrorHandler` interface and does not
+import Angular. It has been exercised with Angular 16 and 22; the optional
+peer does not impose an Angular version on apps using only the core package.
