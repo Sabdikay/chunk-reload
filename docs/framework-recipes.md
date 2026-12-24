@@ -90,6 +90,66 @@ one-reload-per-tab guard. Call `stop()` when disposing of the router. It ignores
 unrelated navigation errors unless explicitly matched by the optional `match`
 callback, and does nothing in SSR.
 
+## TanStack Router
+
+Use an explicit `route.lazy(() => import(...))` with an eagerly defined
+`errorComponent`. Run the helper in an effect, not during render, and keep the
+usual fallback for ordinary errors and repeat failures.
+
+Use only one automatic reload mechanism. TanStack Router's
+`lazyRouteComponent` can reload on its own when a module is missing, including
+when used by generated code-splitting helpers. That reload does not use
+chunk-reload's guard or callbacks. Do not layer this helper or the global
+chunk-reload installer over such native recovery: a persistent error could
+reload more than once. The explicit lazy route below uses chunk-reload for
+recovery instead.
+
+```tsx
+import { useEffect } from "react"
+import { ErrorComponent, type ErrorComponentProps } from "@tanstack/react-router"
+import { handleTanStackRouterChunkError } from "chunk-reload/tanstack-router"
+
+export function RouteError(props: ErrorComponentProps) {
+  useEffect(() => {
+    handleTanStackRouterChunkError(props.error)
+  }, [props.error])
+  return <ErrorComponent {...props} />
+}
+```
+
+Wire up the error component on the eager route, rather than in the module that
+might fail to load. For example, with an existing `rootRoute`:
+
+```tsx
+import { createRoute } from "@tanstack/react-router"
+import { rootRoute } from "./root"
+import { RouteError } from "./RouteError"
+
+export const settingsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "settings",
+  errorComponent: RouteError,
+}).lazy(() => import("./settings.lazy").then(module => module.Route))
+```
+
+The lazy module (`settings.lazy.tsx`):
+
+```tsx
+import { createLazyRoute } from "@tanstack/react-router"
+
+export const Route = createLazyRoute("/settings")({
+  component: () => <p>Settings</p>,
+})
+```
+
+Add `settingsRoute` to the route tree as usual. A
+`defaultErrorComponent: RouteError` on `createRouter` is also suitable if all
+lazy routes use this recovery mechanism, with no competing native reloads.
+
+The helper returns `true` only if it triggered a reload. It accepts the same
+`match` and `onBeforeReload` options as the global installer, and returns
+`false` on the server or when session storage is unavailable.
+
 ## Nuxt
 
 Create `app/plugins/chunk-reload.client.ts` (Nuxt 4) or `plugins/chunk-reload.client.ts` (Nuxt 3). The `.client.ts` suffix keeps the plugin out of SSR.

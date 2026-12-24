@@ -138,6 +138,15 @@ Import it once at the top of your client entry point:
   }
   ```
 
+### TanStack Router
+
+For explicit lazy route imports caught by TanStack Router, call
+`handleTanStackRouterChunkError(error, options?)` from `chunk-reload/tanstack-router`.
+It shares the global listener's one-reload-per-tab guard without importing the
+router. Do not combine it with TanStack Router's own automatic reloads (for
+example, `lazyRouteComponent`). See the
+[route error component recipe](docs/framework-recipes.md#tanstack-router).
+
 ### Vue Router
 
 Vue Router catches lazy-route errors itself. Register the optional adapter before
