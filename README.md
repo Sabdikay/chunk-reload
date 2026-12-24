@@ -109,6 +109,8 @@ such as `node`.
 
 The plugin supports esbuild 0.17 and newer, which stays an optional peer dependency.
 
+See the [esbuild plugin guide](docs/esbuild-plugin.md) to configure a custom listener and verify recovery in a built app.
+
 ### Proactive version polling (`chunk-reload/version`)
 
 To show a soft update banner before a user hits a stale chunk 404, import `startVersionCheck` from `chunk-reload/version`:
