@@ -77,10 +77,17 @@ try {
       }
       checkImports(dir, [
         'import assert from "node:assert/strict";',
+        'import { createAngularChunkErrorHandler } from "chunk-reload/angular";',
         'import { handleRouteChunkError } from "chunk-reload/react-router";',
         'assert.throws(() => import.meta.resolve("react"), { code: "ERR_MODULE_NOT_FOUND" });',
         'assert.throws(() => import.meta.resolve("react-router"), { code: "ERR_MODULE_NOT_FOUND" });',
         'assert.equal(handleRouteChunkError(new Error("Failed to fetch dynamically imported module")), false);',
+        'assert.throws(() => import.meta.resolve("@angular/core"), { code: "ERR_MODULE_NOT_FOUND" });',
+        'const error = new Error("Failed to fetch dynamically imported module");',
+        'const forwarded = [];',
+        'createAngularChunkErrorHandler({ onError: e => forwarded.push(e) }).handleError(error);',
+        'assert.equal(forwarded.length, 1);',
+        'assert.equal(forwarded[0], error);',
       ]);
     }
 
@@ -137,6 +144,7 @@ try {
       writeFileSync(
         join(dir, "check.ts"),
         [
+          'import { createAngularChunkErrorHandler, type AngularChunkErrorHandlerOptions } from "chunk-reload/angular";',
           'import { installChunkReload } from "chunk-reload";',
           'import type { ChunkReloadOptions } from "chunk-reload";',
           'import { handleRouteChunkError } from "chunk-reload/react-router";',
@@ -159,6 +167,12 @@ try {
           "  },",
           "};",
           'handleRouteChunkError(new Error("Failed to fetch dynamically imported module"), routeOptions);',
+          "const angularOptions: AngularChunkErrorHandlerOptions = {",
+          "  match: error => error instanceof Error,",
+          "  onBeforeReload: context => { void context.nextDeployId; },",
+          "  onError: error => { void error; },",
+          "};",
+          "createAngularChunkErrorHandler(angularOptions).handleError(new Error());",
           "",
         ].join("\n") + webpackCheck,
       );
