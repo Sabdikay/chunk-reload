@@ -277,6 +277,10 @@ errors to `onError` (defaults to `console.error`). See the
 
 See the [framework recipes](docs/framework-recipes.md) for Next.js, Vue 3, Nuxt, SvelteKit and Angular.
 
+### Astro
+
+See the [Astro guide](docs/astro.md) for delayed island hydration, `ClientRouter` navigation and testing a deploy swap.
+
 ### SvelteKit
 
 In `src/hooks.client.ts`, export both hooks (SvelteKit 2.10 or later):
